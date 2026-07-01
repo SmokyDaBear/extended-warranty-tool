@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Extended Warranty Claim Form</title>
+    <style>
+      * {
+        margin: 0;
+        box-sizing: border-box;
+        font-family:
+          "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif;
+      }
+
+      body {
+        background: #fff;
+        color: #000;
+        padding: 0 1rem 3rem;
+      }
+
+      h1 {
+        text-align: center;
+        font-size: 1.4em;
+        margin: 1rem 0 0.8rem;
+      }
+      h2 {
+        font-size: 1.05em;
+        border-bottom: 1px solid #000;
+        width: fit-content;
+        margin-bottom: 0.4em;
+      }
+      h3 {
+        font-size: 0.95em;
+        margin: 0.2em 0;
+      }
+
+      /* ---------- Toolbar (screen only) ---------- */
+      .toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.5rem 1rem;
+        margin: 0 -1rem;
+        background: #fff;
+        border-bottom: 1px solid #000;
+      }
+      .toolbar label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35em;
+        font-weight: bold;
+        font-size: 0.85em;
+      }
+      .toolbar input {
+        width: 7ch;
+        padding: 2px 4px;
+        border: 1px solid #000;
+        font: inherit;
+      }
+      .toolbar input[type="checkbox"] {
+        width: auto;
+        border: none;
+        margin: 0;
+      }
+      .toolbar .spacer {
+        flex: 1;
+      }
+
+      button {
+        cursor: pointer;
+        font: inherit;
+        font-size: 0.85em;
+        padding: 0.35em 0.8em;
+        border: 1px solid #000;
+        background: #fff;
+      }
+      button:hover {
+        background: #eee;
+      }
+      button:active {
+        background: #ddd;
+      }
+
+      /* ---------- Paper ---------- */
+      .printable-container {
+        background: #fff;
+        border: 1px solid #000;
+        width: 216mm;
+        margin: 1rem auto;
+        padding: 0;
+        font-size: 9.5pt;
+        min-height: 267mm;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 0.25em;
+      }
+
+      .section {
+        padding: 0.5em 0.7em;
+      }
+      .two-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.4em;
+      }
+
+      /* ---------- Fields ---------- */
+      label {
+        display: inline-flex;
+        flex-direction: column;
+        gap: 2px;
+        font-weight: bold;
+        font-size: 0.82em;
+      }
+      .field-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4em 0.9em;
+      }
+      .field-row > label {
+        flex: 1 1 150px;
+      }
+      .field-row > label.wide {
+        flex-basis: 100%;
+      }
+      /* 3-column field layout for the top form sections (wider inputs). */
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.4em 0.9em;
+      }
+      .grid-3 > label.wide {
+        grid-column: 1 / -1;
+      }
+      /* Condensed single-line address row: street fills, the rest are sized
+         to their content (city short, state 2 letters, zip ~7 chars). */
+      .address-line {
+        display: flex;
+        gap: 0.4em 0.9em;
+        margin-top: 0.4em;
+      }
+      .address-line > label {
+        white-space: nowrap;
+      }
+      .addr-street {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .addr-city {
+        flex: 0 0 12ch;
+      }
+      .addr-state {
+        flex: 0 0 6ch;
+      }
+      .addr-zip {
+        flex: 0 0 9ch;
+      }
+
+      input,
+      textarea {
+        font: inherit;
+        font-size: 1em;
+      }
+      input[type="text"],
+      input[type="date"],
+      input[type="tel"],
+      input[type="email"],
+      input[type="number"] {
+        width: 100%;
+        border: none;
+        border-bottom: 1px solid #000;
+        padding: 2px 4px;
+        background: #fff;
+      }
+      .section {
+        transition:
+          box-shadow 0.2s ease,
+          transform 0.2s ease;
+      }
+      .section:focus-within {
+        background: #fff;
+        z-index: 2;
+        outline: none;
+        box-shadow:
+          inset 0 0 8px #a9c8d4,
+          inset 0 0 0 1px #000,
+          0 4px 8px rgba(0, 0, 0, 0.3);
+        transform: scale(1.3);
+      }
+      input.upper {
+        text-transform: uppercase;
+      }
+      textarea {
+        width: 100%;
+        min-height: 2.6em;
+        resize: vertical;
+        border: none;
+        border-bottom: 1px solid #000;
+        padding: 3px 5px;
+        background: #fff;
+      }
+      label:has(textarea) {
+        display: flex;
+        width: 100%;
+      }
+
+      /* ---------- Jobs ---------- */
+      .add-job {
+        margin-top: 0.4em;
+      }
+      .job-card {
+        position: relative;
+        margin-top: 0.4em;
+        border-top: 1px solid #000;
+        padding: 0.5em;
+      }
+      .job-card:first-child {
+        margin-top: 0;
+        border-top: none;
+      }
+      .job-header {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        margin-bottom: 0.3em;
+      }
+      .job-index {
+        font-size: 0.85em;
+        position: absolute;
+        left: -0.5em;
+        top: 5em;
+        font-weight: light;
+      }
+      .job-index::after {
+        content: ".";
+      }
+
+      /* ---------- Totals ---------- */
+      .total-box {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15em;
+      }
+      .total-line {
+        display: flex;
+        justify-content: space-between;
+        gap: 1em;
+        font-size: 0.85em;
+      }
+      .total-line span:first-child {
+        font-weight: bold;
+      }
+      .total-line.grand {
+        border-top: 1px solid #000;
+        margin-top: 0.15em;
+        padding-top: 0.2em;
+        font-size: 0.95em;
+      }
+      .total-line.grand span {
+        font-weight: bold;
+      }
+
+      /* ---------- History modal ---------- */
+      .modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 50;
+      }
+      .modal[hidden] {
+        display: none;
+      }
+      .modal-box {
+        background: #fff;
+        border: 1px solid #000;
+        width: min(820px, 94vw);
+        max-height: 85vh;
+        display: flex;
+        flex-direction: column;
+      }
+      .modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.5em 0.8em;
+        border-bottom: 1px solid #000;
+        font-size: 1.05em;
+      }
+      #historySearch {
+        margin: 0.6em auto;
+        padding: 0.3em 0.5em;
+        max-width: 95%;
+        border: 1px solid #000;
+        font: inherit;
+      }
+      .modal-body {
+        overflow: auto;
+        padding: 0 0.8em 0.8em;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.85em;
+      }
+      th,
+      td {
+        border: 1px solid #000;
+        padding: 0.3em 0.5em;
+        text-align: left;
+      }
+      th {
+        background: #eee;
+        position: sticky;
+        top: 0;
+      }
+      .row-actions {
+        white-space: nowrap;
+      }
+
+      /* ---------- Toast ---------- */
+      #toast {
+        position: fixed;
+        bottom: 1rem;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #000;
+        color: #fff;
+        padding: 0.4em 0.9em;
+        font-size: 0.85em;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+        z-index: 60;
+      }
+      #toast.show {
+        opacity: 1;
+      }
+      .comments-section {
+        display: flex;
+        flex-direction: column;
+      }
+      .comments-section > label.wide {
+        flex: 1 1 auto;
+      }
+      /* Currency inputs get an absolutely-positioned "$" prefix. A pseudo-
+         element can't render on the <input> itself, so it's placed on the
+         wrapping <label> and pinned over the input's left padding. */
+      label:has(> [data-money]) {
+        position: relative;
+      }
+      label:has(> [data-money])::before {
+        content: "$";
+        position: absolute;
+        left: 4px;
+        bottom: 3px;
+        font-weight: normal;
+        pointer-events: none;
+      }
+      label:has(> [data-money]) > [data-money] {
+        padding-left: 0.9em;
+      }
+      .ruled {
+        flex: 1 1 auto;
+        border: none;
+        line-height: 1.6em;
+        padding: 0.1em 2px 0;
+        background-attachment: local;
+        background-image: linear-gradient(
+          to bottom,
+          transparent 0,
+          transparent calc(1.6em - 1px),
+          #000 calc(1.6em - 1px),
+          #000 1.6em
+        );
+        background-size: 100% 1.6em;
+        /* Force the ruling to actually print (backgrounds are dropped
+             otherwise). */
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        margin-bottom: 0.5em;
+      }
+      .comments-box {
+        min-height: 22mm;
+        margin-bottom: 0;
+      }
+
+      /* ---------- Print: paginate + condense ---------- */
+      @media print {
+        .job-index {
+          top: 2.5em;
+        }
+        .printable-container {
+          width: auto;
+          border: none;
+          margin: 0;
+        }
+        body {
+          padding: 0;
+        }
+        .toolbar,
+        .no-print,
+        #toast,
+        .modal {
+          display: none !important;
+        }
+        /* Keep whole sections/jobs together across page breaks... */
+        .job-card,
+        .total-box,
+        .document-footer {
+          break-inside: avoid;
+          page-break-inside: avoid;
+        }
+        /* ...but let the Jobs list flow, breaking only between job cards. */
+        .section.jobs {
+          break-inside: auto;
+          page-break-inside: auto;
+        }
+        .section {
+          padding: 0.3em 0.4em;
+        }
+        .job-card {
+          padding: 0.3em;
+          margin-bottom: 0.3em;
+        }
+        textarea {
+          min-height: 1.8em;
+        }
+        input:focus,
+        textarea:focus {
+          outline: none;
+        }
+        h2 {
+          font-size: 1em;
+        }
+        /* Comments print as ruled writing lines that fill the section
+           (rather than a short box with a border floating mid-section). */
+
+        @page {
+          size: letter;
+          margin: 6mm;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="toolbar no-print">
+      <strong>Warranty Claim</strong>
+      <label
+        >Parts Tax %
+        <input
+          type="number"
+          id="partsTaxRate"
+          value="8.517"
+          step="0.001"
+          inputmode="decimal"
+      /></label>
+      <label
+        >Labor Tax %
+        <input
+          type="number"
+          id="laborTaxRate"
+          value="0"
+          step="0.001"
+          inputmode="decimal"
+      /></label>
+      <label
+        >Labor Rate $
+        <input
+          type="number"
+          id="laborRate"
+          value="215"
+          step="1"
+          inputmode="decimal"
+      /></label>
+      <label
+        >Auto-decode VIN
+        <input type="checkbox" id="autoDecodeVin" checked />
+      </label>
+      <span class="spacer"></span>
+      <button type="button" id="decodeVinBtn" onclick="decodeVin(true)" hidden>
+        Decode VIN
+      </button>
+      <button type="button" onclick="saveForm()">Save</button>
+      <button type="button" onclick="openHistory()">History</button>
+      <button type="button" onclick="window.print()">Print</button>
+      <button type="button" onclick="clearForm()">Clear / New</button>
+    </div>
+
+    <div class="printable-container">
+      <div>
+        <h1>Extended Warranty Claim Form</h1>
+        <div class="section">
+          <h2>Warranty Information</h2>
+          <div class="grid-3">
+            <label
+              >Company
+              <input type="text" list="warranty-options" data-field="company"
+            /></label>
+            <label
+              >Claim #
+              <input
+                type="text"
+                value="C-"
+                data-default="C-"
+                data-field="claimNumber"
+            /></label>
+            <label>RO # <input type="text" data-field="roNumber" /></label>
+            <label
+              >Drop-Off Date <input type="date" data-field="dropOffDate"
+            /></label>
+            <label>Phone <input type="tel" data-field="warrantyPhone" /></label>
+            <label
+              >Email
+              <input
+                type="email"
+                placeholder="claims@kornerstoneadmin.com"
+                data-field="warrantyEmail"
+            /></label>
+            <label
+              >Claim Type
+              <input type="text" list="claim-types" data-field="claimType"
+            /></label>
+            <label
+              >Approved At <input type="date" data-field="approvedAt"
+            /></label>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Vehicle Information</h2>
+          <div class="grid-3">
+            <label
+              >VIN <input type="text" class="upper" data-field="vin"
+            /></label>
+            <label
+              >Year <input type="text" inputmode="numeric" data-field="year"
+            /></label>
+            <label
+              >Make
+              <input type="text" list="makes" class="upper" data-field="make"
+            /></label>
+            <label
+              >Model
+              <input type="text" list="models" class="upper" data-field="model"
+            /></label>
+            <label
+              >Mileage
+              <input type="text" inputmode="numeric" data-field="mileage"
+            /></label>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Customer Information</h2>
+          <div class="field-row">
+            <label>Name <input type="text" data-field="customerName" /></label>
+            <label>Phone <input type="tel" data-field="customerPhone" /></label>
+          </div>
+          <div class="address-line">
+            <label class="addr-street"
+              >Address <input type="text" data-field="address"
+            /></label>
+            <label class="addr-city"
+              >City <input type="text" data-field="city"
+            /></label>
+            <label class="addr-state"
+              >State <input type="text" list="states" data-field="state"
+            /></label>
+            <label class="addr-zip"
+              >Zip <input type="text" inputmode="numeric" data-field="zip"
+            /></label>
+          </div>
+        </div>
+
+        <div class="section jobs">
+          <h2>Jobs</h2>
+          <div class="jobs-section" id="jobsSection"></div>
+          <button type="button" class="add-job no-print" onclick="addJob()">
+            + Add Job
+          </button>
+        </div>
+      </div>
+      <div class="document-footer">
+        <div class="section">
+          <h2>Deductible &amp; Approved Amounts</h2>
+          <div class="field-row">
+            <label
+              >Customer Deductible
+              <input
+                type="text"
+                inputmode="decimal"
+                data-money
+                data-field="deductible"
+            /></label>
+            <label
+              >Approved Amount
+              <input
+                type="text"
+                inputmode="decimal"
+                data-money
+                data-field="approvedAmount"
+            /></label>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="section comments-section">
+            <h2>Comments</h2>
+            <label class="wide" aria-label="comments">
+              <textarea
+                class="ruled comments-box"
+                data-field="comments"
+              ></textarea>
+            </label>
+          </div>
+
+          <div class="section">
+            <h2>Totals</h2>
+            <div class="total-box">
+              <div class="total-line">
+                <span>Parts Total</span
+                ><span>$<span id="partsTotal">0.00</span></span>
+              </div>
+              <div class="total-line">
+                <span>Labor Total</span
+                ><span>$<span id="laborTotal">0.00</span></span>
+              </div>
+              <div class="total-line">
+                <span>Parts Tax</span
+                ><span>$<span id="partsTax">0.00</span></span>
+              </div>
+              <div class="total-line">
+                <span>Labor Tax</span
+                ><span>$<span id="laborTax">0.00</span></span>
+              </div>
+              <div class="total-line grand">
+                <span>Total</span
+                ><span>$<span id="grandTotal">0.00</span></span>
+              </div>
+              <div class="total-line">
+                <span>Warranty Pay</span
+                ><span>$<span id="warrantyPay">0.00</span></span>
+              </div>
+              <div class="total-line">
+                <span>Customer Pay</span
+                ><span>$<span id="customerPay">0.00</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Job template cloned by addJob() -->
+    <template id="job-template">
+      <div class="job-card">
+        <div class="job-header">
+          <span class="job-index"></span>
+          <button
+            type="button"
+            class="remove-job no-print"
+            title="Remove this job"
+          >
+            Remove
+          </button>
+        </div>
+        <label class="wide"
+          >Job Description
+          <textarea data-job-field="description" class="ruled"></textarea>
+        </label>
+        <div class="field-row">
+          <label class="no-print"
+            >Labor Hours
+            <input type="text" inputmode="decimal" data-job-field="laborHours"
+          /></label>
+          <label
+            >Labor Total
+            <input
+              type="text"
+              inputmode="decimal"
+              data-money
+              data-job-field="laborPrice"
+          /></label>
+          <label
+            >Parts Total
+            <input
+              type="text"
+              inputmode="decimal"
+              data-money
+              data-job-field="partsTotal"
+          /></label>
+        </div>
+      </div>
+    </template>
+
+    <!-- History modal -->
+    <div id="historyModal" class="modal no-print" hidden>
+      <div class="modal-box">
+        <div class="modal-head">
+          <strong>Saved Claims</strong>
+          <button type="button" onclick="closeHistory()">Close</button>
+        </div>
+        <input
+          id="historySearch"
+          type="text"
+          placeholder="Search RO #, customer name, or phone"
+        />
+        <div class="modal-body">
+          <table id="historyTable">
+            <thead>
+              <tr>
+                <th>RO #</th>
+                <th>Customer</th>
+                <th>Phone</th>
+                <th>Saved</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <datalist id="warranty-options">
+      <option value="Kornerstone"></option>
+      <option value="Veritas"></option>
+      <option value="Endurance"></option>
+    </datalist>
+    <datalist id="claim-types">
+      <option value="Powertrain"></option>
+      <option value="Bumper-to-Bumper"></option>
+      <option value="Drivetrain"></option>
+      <option value="Electrical"></option>
+      <option value="A/C &amp; Heating"></option>
+      <option value="Suspension"></option>
+    </datalist>
+    <datalist id="makes"></datalist>
+    <datalist id="models"></datalist>
+    <datalist id="states">
+      <option value="AL"></option>
+      <option value="AK"></option>
+      <option value="AZ"></option>
+      <option value="AR"></option>
+      <option value="CA"></option>
+      <option value="CO"></option>
+      <option value="CT"></option>
+      <option value="DE"></option>
+      <option value="FL"></option>
+      <option value="GA"></option>
+      <option value="HI"></option>
+      <option value="ID"></option>
+      <option value="IL"></option>
+      <option value="IN"></option>
+      <option value="IA"></option>
+      <option value="KS"></option>
+      <option value="KY"></option>
+      <option value="LA"></option>
+      <option value="ME"></option>
+      <option value="MD"></option>
+      <option value="MA"></option>
+      <option value="MI"></option>
+      <option value="MN"></option>
+      <option value="MS"></option>
+      <option value="MO"></option>
+      <option value="MT"></option>
+      <option value="NE"></option>
+      <option value="NV"></option>
+      <option value="NH"></option>
+      <option value="NJ"></option>
+      <option value="NM"></option>
+      <option value="NY"></option>
+      <option value="NC"></option>
+      <option value="ND"></option>
+      <option value="OH"></option>
+      <option value="OK"></option>
+      <option value="OR"></option>
+      <option value="PA"></option>
+      <option value="RI"></option>
+      <option value="SC"></option>
+      <option value="SD"></option>
+      <option value="TN"></option>
+      <option value="TX"></option>
+      <option value="UT"></option>
+      <option value="VT"></option>
+      <option value="VA"></option>
+      <option value="WA"></option>
+      <option value="WV"></option>
+      <option value="WI"></option>
+      <option value="WY"></option>
+    </datalist>
+
+    <div id="toast" class="no-print"></div>
+
+    <script>
+      "use strict";
+
+      const CLAIMS_KEY = "warrantyClaims";
+      const SETTINGS_KEY = "warrantyClaimSettings";
+
+      // id of the claim currently loaded into the form (null = new/unsaved).
+      let currentClaimId = null;
+
+      // ---------- VIN decoding (NHTSA vPIC — free, keyless, CORS-enabled) ----------
+      const VPIC_BASE = "https://vpic.nhtsa.dot.gov/api/vehicles/";
+
+      // A VIN is 17 chars: letters/digits, excluding I, O and Q.
+      const validateVin = (vin) => /^[A-HJ-NPR-Z0-9]{17}$/.test(vin);
+
+      // Remember the last VIN we decoded so blurring an unchanged field
+      // (e.g. on a loaded claim) doesn't re-fetch or clobber manual edits.
+      let lastDecodedVin = "";
+
+      async function decodeVin(force = false) {
+        const vin = ($('[data-field="vin"]').value || "").trim().toUpperCase();
+        if (!vin || (!force && vin === lastDecodedVin)) return;
+        if (!validateVin(vin)) {
+          toast("VIN must be 17 characters (no I, O or Q).");
+          return;
+        }
+        lastDecodedVin = vin;
+        toast("Decoding VIN…");
+        try {
+          // DecodeVinValues returns a single flattened object in Results[0].
+          const res = await fetch(
+            `${VPIC_BASE}DecodeVinValues/${encodeURIComponent(vin)}?format=json`,
+          );
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const r = (await res.json()).Results?.[0];
+          if (!r) throw new Error("No results");
+
+          const fill = (field, value) => {
+            if (!value) return;
+            const el = $(`[data-field="${field}"]`);
+            if (!el) return;
+            el.value =
+              el.classList.contains("upper") ?
+                String(value).toUpperCase()
+              : value;
+          };
+          fill("year", r.ModelYear);
+          fill("make", r.Make);
+          fill("model", r.Model);
+
+          const label = [r.ModelYear, r.Make, r.Model]
+            .filter(Boolean)
+            .join(" ");
+          toast(
+            label ?
+              `Decoded: ${label}`
+            : "VIN decoded, but no year/make/model returned.",
+          );
+        } catch (err) {
+          lastDecodedVin = ""; // allow a retry after a failure
+          console.error("VIN decode failed:", err);
+          toast("VIN decode failed — check your connection.");
+        }
+      }
+
+      const $ = (sel, ctx = document) => ctx.querySelector(sel);
+      const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
+
+      const num = (v) => {
+        const n = parseFloat(String(v).replace(/[^0-9.\-]/g, ""));
+        return Number.isFinite(n) ? n : 0;
+      };
+      const money = (n) => (Number.isFinite(n) ? n : 0).toFixed(2);
+      const esc = (s) =>
+        String(s ?? "").replace(
+          /[&<>"]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+        );
+      const fmtDate = (iso) => {
+        if (!iso) return "";
+        const d = new Date(iso);
+        return isNaN(d) ? "" : d.toLocaleString();
+      };
+
+      const jobs = () => $("#jobsSection");
+      const jobCards = () => $$(".job-card");
+
+      // ---------- Jobs ----------
+      function makeJob(data = {}) {
+        const node =
+          $("#job-template").content.firstElementChild.cloneNode(true);
+        node.querySelectorAll("[data-job-field]").forEach((el) => {
+          el.value = data[el.dataset.jobField] ?? "";
+        });
+        return node;
+      }
+
+      function addJob(data) {
+        jobs().appendChild(makeJob(data));
+        renumberJobs();
+        calculate();
+      }
+
+      function renumberJobs() {
+        const cards = jobCards();
+        cards.forEach((card, i) => {
+          card.querySelector(".job-index").textContent = i + 1;
+          // Always keep at least one job: hide Remove when only one is left.
+          card.querySelector(".remove-job").style.visibility =
+            cards.length > 1 ? "visible" : "hidden";
+        });
+      }
+
+      // ---------- Totals ----------
+      function calculate() {
+        let partsTotal = 0;
+        let laborTotal = 0;
+        jobCards().forEach((card) => {
+          partsTotal += num(
+            card.querySelector('[data-job-field="partsTotal"]').value,
+          );
+          laborTotal += num(
+            card.querySelector('[data-job-field="laborPrice"]').value,
+          );
+        });
+
+        // Parts and labor can be taxed at different rates (some states tax
+        // parts but not labor), so compute each separately.
+        const partsTax = partsTotal * (num($("#partsTaxRate").value) / 100);
+        const laborTax = laborTotal * (num($("#laborTaxRate").value) / 100);
+        const grandTotal = partsTotal + laborTotal + partsTax + laborTax;
+
+        const deductible = num($('[data-field="deductible"]').value);
+        const customerPay = Math.min(deductible, grandTotal);
+        const warrantyPay = grandTotal - customerPay;
+
+        $("#partsTotal").textContent = money(partsTotal);
+        $("#laborTotal").textContent = money(laborTotal);
+        $("#partsTax").textContent = money(partsTax);
+        $("#laborTax").textContent = money(laborTax);
+        $("#grandTotal").textContent = money(grandTotal);
+        $("#warrantyPay").textContent = money(warrantyPay);
+        $("#customerPay").textContent = money(customerPay);
+      }
+
+      // ---------- Form <-> data ----------
+      function collect() {
+        const fields = {};
+        $$("[data-field]").forEach(
+          (el) => (fields[el.dataset.field] = el.value),
+        );
+        const jobList = jobCards().map((card) => {
+          const job = {};
+          card
+            .querySelectorAll("[data-job-field]")
+            .forEach((el) => (job[el.dataset.jobField] = el.value));
+          return job;
+        });
+        return { fields, jobs: jobList };
+      }
+
+      function apply(data) {
+        if (!data) return;
+        Object.entries(data.fields || {}).forEach(([key, value]) => {
+          const el = $(`[data-field="${key}"]`);
+          if (el) el.value = value;
+        });
+        // Treat a loaded claim's VIN as already decoded so leaving the field
+        // doesn't overwrite its saved year/make/model.
+        lastDecodedVin = (data.fields?.vin || "").trim().toUpperCase();
+        jobs().innerHTML = "";
+        const list = data.jobs && data.jobs.length ? data.jobs : [{}];
+        list.forEach((job) => jobs().appendChild(makeJob(job)));
+        renumberJobs();
+        calculate();
+      }
+
+      // ---------- Claim store (multiple claims) ----------
+      function getClaims() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(CLAIMS_KEY));
+          return Array.isArray(arr) ? arr : [];
+        } catch {
+          return [];
+        }
+      }
+      function setClaims(arr) {
+        localStorage.setItem(CLAIMS_KEY, JSON.stringify(arr));
+      }
+
+      function saveForm() {
+        const claims = getClaims();
+        const data = collect();
+        const ro = (data.fields.roNumber || "").trim();
+
+        // Update the record we came from; else match by RO #; else create new.
+        let record =
+          currentClaimId ? claims.find((c) => c.id === currentClaimId) : null;
+        if (!record && ro) {
+          record = claims.find(
+            (c) =>
+              (c.data.fields.roNumber || "").trim().toLowerCase() ===
+              ro.toLowerCase(),
+          );
+        }
+
+        if (record) {
+          record.data = data;
+          record.savedAt = new Date().toISOString();
+        } else {
+          record = {
+            id: "c" + Date.now() + Math.random().toString(36).slice(2, 6),
+            savedAt: new Date().toISOString(),
+            data,
+          };
+          claims.push(record);
+        }
+
+        currentClaimId = record.id;
+        setClaims(claims);
+        toast(ro ? `Saved claim (RO #${ro}).` : "Claim saved.");
+      }
+
+      function loadClaim(id) {
+        const rec = getClaims().find((c) => c.id === id);
+        if (!rec) return;
+        apply(rec.data);
+        currentClaimId = rec.id;
+        closeHistory();
+        toast("Claim loaded.");
+      }
+
+      function deleteClaim(id) {
+        if (!confirm("Delete this saved claim? This cannot be undone.")) return;
+        setClaims(getClaims().filter((c) => c.id !== id));
+        if (currentClaimId === id) currentClaimId = null;
+        renderHistory();
+        toast("Claim deleted.");
+      }
+
+      function clearForm() {
+        if (!confirm("Clear the form and start a new claim?")) return;
+        $$("[data-field]").forEach((el) => {
+          el.value = el.dataset.default ?? "";
+        });
+        jobs().innerHTML = "";
+        addJob();
+        currentClaimId = null;
+        lastDecodedVin = "";
+        toast("Started new claim.");
+      }
+
+      // ---------- History modal ----------
+      function openHistory() {
+        $("#historySearch").value = "";
+        renderHistory();
+        $("#historyModal").hidden = false;
+        $("#historySearch").focus();
+      }
+      function closeHistory() {
+        $("#historyModal").hidden = true;
+      }
+
+      function renderHistory() {
+        const q = $("#historySearch").value.trim().toLowerCase();
+        const tbody = $("#historyTable tbody");
+        const claims = getClaims().sort((a, b) =>
+          (b.savedAt || "").localeCompare(a.savedAt || ""),
+        );
+        const rows = claims.filter((c) => {
+          if (!q) return true;
+          const f = c.data.fields;
+          return [f.roNumber, f.customerName, f.customerPhone]
+            .join(" ")
+            .toLowerCase()
+            .includes(q);
+        });
+
+        tbody.innerHTML = "";
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="5">No matching claims.</td></tr>';
+          return;
+        }
+        rows.forEach((c) => {
+          const f = c.data.fields;
+          const tr = document.createElement("tr");
+          tr.innerHTML =
+            `<td>${esc(f.roNumber)}</td>` +
+            `<td>${esc(f.customerName)}</td>` +
+            `<td>${esc(f.customerPhone)}</td>` +
+            `<td>${esc(fmtDate(c.savedAt))}</td>` +
+            `<td class="row-actions">` +
+            `<button type="button" data-load>Load</button> ` +
+            `<button type="button" data-del>Delete</button></td>`;
+          tr.querySelector("[data-load]").onclick = () => loadClaim(c.id);
+          tr.querySelector("[data-del]").onclick = () => deleteClaim(c.id);
+          tbody.appendChild(tr);
+        });
+      }
+
+      // ---------- Settings (tax rates, labor rate, VIN auto-decode) ----------
+      function saveSettings() {
+        localStorage.setItem(
+          SETTINGS_KEY,
+          JSON.stringify({
+            partsTaxRate: $("#partsTaxRate").value,
+            laborTaxRate: $("#laborTaxRate").value,
+            laborRate: $("#laborRate").value,
+            autoDecodeVin: $("#autoDecodeVin").checked,
+          }),
+        );
+      }
+      function loadSettings() {
+        try {
+          const s = JSON.parse(localStorage.getItem(SETTINGS_KEY));
+          if (!s) return;
+          // Migrate the old single taxRate to both parts and labor rates.
+          const partsTax = s.partsTaxRate ?? s.taxRate;
+          const laborTax = s.laborTaxRate ?? s.taxRate;
+          if (partsTax != null) $("#partsTaxRate").value = partsTax;
+          if (laborTax != null) $("#laborTaxRate").value = laborTax;
+          if (s.laborRate != null) $("#laborRate").value = s.laborRate;
+          if (typeof s.autoDecodeVin === "boolean")
+            $("#autoDecodeVin").checked = s.autoDecodeVin;
+        } catch {
+          /* ignore bad settings */
+        }
+      }
+
+      // Recompute each job's labor price from its hours and the global rate.
+      function repriceLabor() {
+        const rate = num($("#laborRate").value);
+        jobCards().forEach((card) => {
+          const hours = card.querySelector('[data-job-field="laborHours"]');
+          const price = card.querySelector('[data-job-field="laborPrice"]');
+          if (hours.value !== "") price.value = money(num(hours.value) * rate);
+        });
+      }
+
+      // ---------- Toast ----------
+      let toastTimer;
+      function toast(msg) {
+        const el = $("#toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      // ---------- Events ----------
+      document.body.addEventListener("input", (e) => {
+        const t = e.target;
+        if (t.classList && t.classList.contains("upper")) {
+          const pos = t.selectionStart;
+          t.value = t.value.toUpperCase();
+          t.setSelectionRange(pos, pos);
+        }
+        if (t.matches && t.matches('[data-job-field="laborHours"]')) {
+          const price = t
+            .closest(".job-card")
+            .querySelector('[data-job-field="laborPrice"]');
+          price.value = money(num(t.value) * num($("#laborRate").value));
+        }
+        if (t.id === "laborRate") repriceLabor();
+        if (["partsTaxRate", "laborTaxRate", "laborRate"].includes(t.id))
+          saveSettings();
+        if (t.id === "historySearch") return; // handled below
+        calculate();
+      });
+
+      // Format currency fields to 2 decimals on blur.
+      document.body.addEventListener("change", (e) => {
+        if (e.target.matches("[data-money]") && e.target.value !== "") {
+          e.target.value = money(num(e.target.value));
+          calculate();
+        }
+      });
+
+      // When auto-decode is on, decode the VIN as the user leaves the field.
+      $('[data-field="vin"]').addEventListener("change", () => {
+        if ($("#autoDecodeVin").checked) decodeVin();
+      });
+
+      // Toggle the manual "Decode VIN" button to match the setting, and persist.
+      function applyAutoDecodeSetting() {
+        $("#decodeVinBtn").hidden = $("#autoDecodeVin").checked;
+      }
+      $("#autoDecodeVin").addEventListener("change", () => {
+        applyAutoDecodeSetting();
+        saveSettings();
+      });
+
+      // Remove-job (delegated so cloned cards work too).
+      jobs().addEventListener("click", (e) => {
+        if (!e.target.closest(".remove-job")) return;
+        e.target.closest(".job-card").remove();
+        if (!jobCards().length) addJob();
+        renumberJobs();
+        calculate();
+      });
+
+      $("#historySearch").addEventListener("input", renderHistory);
+      $("#historyModal").addEventListener("click", (e) => {
+        if (e.target.id === "historyModal") closeHistory();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeHistory();
+      });
+
+      // ---------- Init ----------
+      loadSettings();
+      applyAutoDecodeSetting();
+      addJob();
+    </script>
+  </body>
+</html>
